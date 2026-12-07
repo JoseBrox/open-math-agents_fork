@@ -19,3 +19,9 @@ Source blobs:
 - Qubit.lean: 8a542ee681d83fe758991b9c7d8759cbe328ec7f
 - check_sharp_bell.py: bbf56c330921a785c725ec90139a35a76045c8c0
 - sharp-bell-checks.json: 8d16da1a71bc9d2c79ff3614818b07aa0b12fbd5
+
+## Follow-up kernel-checked components, 7 December 2026
+
+Six added files: BellCore (combined earlier sources), CyclicCells (partition and cardinality), TwoSettings (tie and minimum rigidity, cardinality), FacetMix (general convex-mixture construction), Coordinates (augmented response tensor and deterministic span), ResponseMix (the full conditional mixing theorem in those coordinates). These were compiled locally against the pinned Lean/Mathlib environment, with 26 explicit axiom audits total returning only propext, Classical.choice, Quot.sound. Still not a complete universal quantum proof. Remaining obligations: concrete facet/witness evaluation, quantum direct-sum assembly, local probability reconstruction, outcome extension and final relabeling.
+
+Local replay from this directory in the same pinned environment: set LEAN_PATH to include the Mathlib dependencies and the current directory; compile in order BellCore, CyclicCells, TwoSettings, FacetMix, Coordinates, ResponseMix using lean -o FILE.olean FILE.lean. These collaboration materials should not be opened as an upstream proof PR. Original statement PR #218028 remains pending; JoseBrox's collaboration comment was published at https://github.com/lefttosolve2/open-math-agents/pull/218028#issuecomment-7472168659.
