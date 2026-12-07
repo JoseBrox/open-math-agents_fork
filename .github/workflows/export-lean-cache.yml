@@ -1,0 +1,1204 @@
+name: Export pinned Lean environment in 64 MiB pieces
+on:
+  push:
+    branches: [lean-cache-v4.33.1]
+    paths: ['.github/workflows/export-lean-cache.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Install exact pinned environment
+        run: |
+          set -euxo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          git init "$RUNNER_TEMP/fc"
+          cd "$RUNNER_TEMP/fc"
+          git remote add origin https://github.com/google-deepmind/formal-conjectures.git
+          git fetch --depth 1 origin 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          git checkout --detach FETCH_HEAD
+          elan toolchain install leanprover/lean4:v4.33.1
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
+          git diff --exit-code lean-toolchain lake-manifest.json
+          lean --version
+          printf 'import Mathlib\nexample : (2 : Nat) + 2 = 4 := by norm_num\n' > Smoke.lean
+          lake env lean Smoke.lean
+      - name: Split exact archive
+        id: split
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/export" "$RUNNER_TEMP/chunks"
+          cp -a "$HOME/.elan/toolchains/leanprover--lean4---v4.33.1" "$RUNNER_TEMP/export/toolchain"
+          mv "$RUNNER_TEMP/fc" "$RUNNER_TEMP/export/fc"
+          tar --zstd -cf "$RUNNER_TEMP/lean-env.tar.zst" -C "$RUNNER_TEMP/export" .
+          split -b 64M -d -a 4 "$RUNNER_TEMP/lean-env.tar.zst" "$RUNNER_TEMP/chunks/part-"
+          cd "$RUNNER_TEMP/chunks"
+          sha256sum part-* > SHA256SUMS
+          sha256sum "$RUNNER_TEMP/lean-env.tar.zst" | sed 's@ .*/@  @' > ARCHIVE.sha256
+          count=$(find . -maxdepth 1 -name 'part-*' | wc -l)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          test "$count" -le 128
+      - name: Upload checksum manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-checksums
+          path: |
+            ${{ runner.temp }}/chunks/SHA256SUMS
+            ${{ runner.temp }}/chunks/ARCHIVE.sha256
+          retention-days: 7
+      - name: Upload piece 0000
+        if: ${{ steps.split.outputs.count > 0 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0000
+          path: ${{ runner.temp }}/chunks/part-0000
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0001
+        if: ${{ steps.split.outputs.count > 1 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0001
+          path: ${{ runner.temp }}/chunks/part-0001
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0002
+        if: ${{ steps.split.outputs.count > 2 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0002
+          path: ${{ runner.temp }}/chunks/part-0002
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0003
+        if: ${{ steps.split.outputs.count > 3 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0003
+          path: ${{ runner.temp }}/chunks/part-0003
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0004
+        if: ${{ steps.split.outputs.count > 4 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0004
+          path: ${{ runner.temp }}/chunks/part-0004
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0005
+        if: ${{ steps.split.outputs.count > 5 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0005
+          path: ${{ runner.temp }}/chunks/part-0005
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0006
+        if: ${{ steps.split.outputs.count > 6 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0006
+          path: ${{ runner.temp }}/chunks/part-0006
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0007
+        if: ${{ steps.split.outputs.count > 7 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0007
+          path: ${{ runner.temp }}/chunks/part-0007
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0008
+        if: ${{ steps.split.outputs.count > 8 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0008
+          path: ${{ runner.temp }}/chunks/part-0008
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0009
+        if: ${{ steps.split.outputs.count > 9 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0009
+          path: ${{ runner.temp }}/chunks/part-0009
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0010
+        if: ${{ steps.split.outputs.count > 10 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0010
+          path: ${{ runner.temp }}/chunks/part-0010
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0011
+        if: ${{ steps.split.outputs.count > 11 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0011
+          path: ${{ runner.temp }}/chunks/part-0011
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0012
+        if: ${{ steps.split.outputs.count > 12 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0012
+          path: ${{ runner.temp }}/chunks/part-0012
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0013
+        if: ${{ steps.split.outputs.count > 13 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0013
+          path: ${{ runner.temp }}/chunks/part-0013
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0014
+        if: ${{ steps.split.outputs.count > 14 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0014
+          path: ${{ runner.temp }}/chunks/part-0014
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0015
+        if: ${{ steps.split.outputs.count > 15 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0015
+          path: ${{ runner.temp }}/chunks/part-0015
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0016
+        if: ${{ steps.split.outputs.count > 16 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0016
+          path: ${{ runner.temp }}/chunks/part-0016
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0017
+        if: ${{ steps.split.outputs.count > 17 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0017
+          path: ${{ runner.temp }}/chunks/part-0017
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0018
+        if: ${{ steps.split.outputs.count > 18 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0018
+          path: ${{ runner.temp }}/chunks/part-0018
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0019
+        if: ${{ steps.split.outputs.count > 19 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0019
+          path: ${{ runner.temp }}/chunks/part-0019
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0020
+        if: ${{ steps.split.outputs.count > 20 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0020
+          path: ${{ runner.temp }}/chunks/part-0020
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0021
+        if: ${{ steps.split.outputs.count > 21 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0021
+          path: ${{ runner.temp }}/chunks/part-0021
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0022
+        if: ${{ steps.split.outputs.count > 22 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0022
+          path: ${{ runner.temp }}/chunks/part-0022
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0023
+        if: ${{ steps.split.outputs.count > 23 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0023
+          path: ${{ runner.temp }}/chunks/part-0023
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0024
+        if: ${{ steps.split.outputs.count > 24 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0024
+          path: ${{ runner.temp }}/chunks/part-0024
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0025
+        if: ${{ steps.split.outputs.count > 25 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0025
+          path: ${{ runner.temp }}/chunks/part-0025
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0026
+        if: ${{ steps.split.outputs.count > 26 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0026
+          path: ${{ runner.temp }}/chunks/part-0026
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0027
+        if: ${{ steps.split.outputs.count > 27 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0027
+          path: ${{ runner.temp }}/chunks/part-0027
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0028
+        if: ${{ steps.split.outputs.count > 28 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0028
+          path: ${{ runner.temp }}/chunks/part-0028
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0029
+        if: ${{ steps.split.outputs.count > 29 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0029
+          path: ${{ runner.temp }}/chunks/part-0029
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0030
+        if: ${{ steps.split.outputs.count > 30 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0030
+          path: ${{ runner.temp }}/chunks/part-0030
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0031
+        if: ${{ steps.split.outputs.count > 31 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0031
+          path: ${{ runner.temp }}/chunks/part-0031
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0032
+        if: ${{ steps.split.outputs.count > 32 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0032
+          path: ${{ runner.temp }}/chunks/part-0032
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0033
+        if: ${{ steps.split.outputs.count > 33 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0033
+          path: ${{ runner.temp }}/chunks/part-0033
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0034
+        if: ${{ steps.split.outputs.count > 34 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0034
+          path: ${{ runner.temp }}/chunks/part-0034
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0035
+        if: ${{ steps.split.outputs.count > 35 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0035
+          path: ${{ runner.temp }}/chunks/part-0035
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0036
+        if: ${{ steps.split.outputs.count > 36 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0036
+          path: ${{ runner.temp }}/chunks/part-0036
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0037
+        if: ${{ steps.split.outputs.count > 37 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0037
+          path: ${{ runner.temp }}/chunks/part-0037
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0038
+        if: ${{ steps.split.outputs.count > 38 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0038
+          path: ${{ runner.temp }}/chunks/part-0038
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0039
+        if: ${{ steps.split.outputs.count > 39 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0039
+          path: ${{ runner.temp }}/chunks/part-0039
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0040
+        if: ${{ steps.split.outputs.count > 40 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0040
+          path: ${{ runner.temp }}/chunks/part-0040
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0041
+        if: ${{ steps.split.outputs.count > 41 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0041
+          path: ${{ runner.temp }}/chunks/part-0041
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0042
+        if: ${{ steps.split.outputs.count > 42 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0042
+          path: ${{ runner.temp }}/chunks/part-0042
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0043
+        if: ${{ steps.split.outputs.count > 43 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0043
+          path: ${{ runner.temp }}/chunks/part-0043
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0044
+        if: ${{ steps.split.outputs.count > 44 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0044
+          path: ${{ runner.temp }}/chunks/part-0044
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0045
+        if: ${{ steps.split.outputs.count > 45 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0045
+          path: ${{ runner.temp }}/chunks/part-0045
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0046
+        if: ${{ steps.split.outputs.count > 46 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0046
+          path: ${{ runner.temp }}/chunks/part-0046
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0047
+        if: ${{ steps.split.outputs.count > 47 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0047
+          path: ${{ runner.temp }}/chunks/part-0047
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0048
+        if: ${{ steps.split.outputs.count > 48 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0048
+          path: ${{ runner.temp }}/chunks/part-0048
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0049
+        if: ${{ steps.split.outputs.count > 49 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0049
+          path: ${{ runner.temp }}/chunks/part-0049
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0050
+        if: ${{ steps.split.outputs.count > 50 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0050
+          path: ${{ runner.temp }}/chunks/part-0050
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0051
+        if: ${{ steps.split.outputs.count > 51 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0051
+          path: ${{ runner.temp }}/chunks/part-0051
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0052
+        if: ${{ steps.split.outputs.count > 52 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0052
+          path: ${{ runner.temp }}/chunks/part-0052
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0053
+        if: ${{ steps.split.outputs.count > 53 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0053
+          path: ${{ runner.temp }}/chunks/part-0053
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0054
+        if: ${{ steps.split.outputs.count > 54 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0054
+          path: ${{ runner.temp }}/chunks/part-0054
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0055
+        if: ${{ steps.split.outputs.count > 55 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0055
+          path: ${{ runner.temp }}/chunks/part-0055
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0056
+        if: ${{ steps.split.outputs.count > 56 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0056
+          path: ${{ runner.temp }}/chunks/part-0056
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0057
+        if: ${{ steps.split.outputs.count > 57 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0057
+          path: ${{ runner.temp }}/chunks/part-0057
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0058
+        if: ${{ steps.split.outputs.count > 58 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0058
+          path: ${{ runner.temp }}/chunks/part-0058
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0059
+        if: ${{ steps.split.outputs.count > 59 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0059
+          path: ${{ runner.temp }}/chunks/part-0059
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0060
+        if: ${{ steps.split.outputs.count > 60 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0060
+          path: ${{ runner.temp }}/chunks/part-0060
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0061
+        if: ${{ steps.split.outputs.count > 61 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0061
+          path: ${{ runner.temp }}/chunks/part-0061
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0062
+        if: ${{ steps.split.outputs.count > 62 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0062
+          path: ${{ runner.temp }}/chunks/part-0062
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0063
+        if: ${{ steps.split.outputs.count > 63 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0063
+          path: ${{ runner.temp }}/chunks/part-0063
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0064
+        if: ${{ steps.split.outputs.count > 64 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0064
+          path: ${{ runner.temp }}/chunks/part-0064
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0065
+        if: ${{ steps.split.outputs.count > 65 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0065
+          path: ${{ runner.temp }}/chunks/part-0065
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0066
+        if: ${{ steps.split.outputs.count > 66 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0066
+          path: ${{ runner.temp }}/chunks/part-0066
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0067
+        if: ${{ steps.split.outputs.count > 67 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0067
+          path: ${{ runner.temp }}/chunks/part-0067
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0068
+        if: ${{ steps.split.outputs.count > 68 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0068
+          path: ${{ runner.temp }}/chunks/part-0068
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0069
+        if: ${{ steps.split.outputs.count > 69 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0069
+          path: ${{ runner.temp }}/chunks/part-0069
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0070
+        if: ${{ steps.split.outputs.count > 70 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0070
+          path: ${{ runner.temp }}/chunks/part-0070
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0071
+        if: ${{ steps.split.outputs.count > 71 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0071
+          path: ${{ runner.temp }}/chunks/part-0071
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0072
+        if: ${{ steps.split.outputs.count > 72 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0072
+          path: ${{ runner.temp }}/chunks/part-0072
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0073
+        if: ${{ steps.split.outputs.count > 73 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0073
+          path: ${{ runner.temp }}/chunks/part-0073
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0074
+        if: ${{ steps.split.outputs.count > 74 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0074
+          path: ${{ runner.temp }}/chunks/part-0074
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0075
+        if: ${{ steps.split.outputs.count > 75 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0075
+          path: ${{ runner.temp }}/chunks/part-0075
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0076
+        if: ${{ steps.split.outputs.count > 76 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0076
+          path: ${{ runner.temp }}/chunks/part-0076
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0077
+        if: ${{ steps.split.outputs.count > 77 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0077
+          path: ${{ runner.temp }}/chunks/part-0077
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0078
+        if: ${{ steps.split.outputs.count > 78 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0078
+          path: ${{ runner.temp }}/chunks/part-0078
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0079
+        if: ${{ steps.split.outputs.count > 79 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0079
+          path: ${{ runner.temp }}/chunks/part-0079
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0080
+        if: ${{ steps.split.outputs.count > 80 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0080
+          path: ${{ runner.temp }}/chunks/part-0080
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0081
+        if: ${{ steps.split.outputs.count > 81 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0081
+          path: ${{ runner.temp }}/chunks/part-0081
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0082
+        if: ${{ steps.split.outputs.count > 82 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0082
+          path: ${{ runner.temp }}/chunks/part-0082
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0083
+        if: ${{ steps.split.outputs.count > 83 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0083
+          path: ${{ runner.temp }}/chunks/part-0083
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0084
+        if: ${{ steps.split.outputs.count > 84 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0084
+          path: ${{ runner.temp }}/chunks/part-0084
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0085
+        if: ${{ steps.split.outputs.count > 85 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0085
+          path: ${{ runner.temp }}/chunks/part-0085
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0086
+        if: ${{ steps.split.outputs.count > 86 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0086
+          path: ${{ runner.temp }}/chunks/part-0086
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0087
+        if: ${{ steps.split.outputs.count > 87 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0087
+          path: ${{ runner.temp }}/chunks/part-0087
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0088
+        if: ${{ steps.split.outputs.count > 88 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0088
+          path: ${{ runner.temp }}/chunks/part-0088
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0089
+        if: ${{ steps.split.outputs.count > 89 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0089
+          path: ${{ runner.temp }}/chunks/part-0089
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0090
+        if: ${{ steps.split.outputs.count > 90 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0090
+          path: ${{ runner.temp }}/chunks/part-0090
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0091
+        if: ${{ steps.split.outputs.count > 91 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0091
+          path: ${{ runner.temp }}/chunks/part-0091
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0092
+        if: ${{ steps.split.outputs.count > 92 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0092
+          path: ${{ runner.temp }}/chunks/part-0092
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0093
+        if: ${{ steps.split.outputs.count > 93 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0093
+          path: ${{ runner.temp }}/chunks/part-0093
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0094
+        if: ${{ steps.split.outputs.count > 94 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0094
+          path: ${{ runner.temp }}/chunks/part-0094
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0095
+        if: ${{ steps.split.outputs.count > 95 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0095
+          path: ${{ runner.temp }}/chunks/part-0095
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0096
+        if: ${{ steps.split.outputs.count > 96 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0096
+          path: ${{ runner.temp }}/chunks/part-0096
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0097
+        if: ${{ steps.split.outputs.count > 97 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0097
+          path: ${{ runner.temp }}/chunks/part-0097
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0098
+        if: ${{ steps.split.outputs.count > 98 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0098
+          path: ${{ runner.temp }}/chunks/part-0098
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0099
+        if: ${{ steps.split.outputs.count > 99 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0099
+          path: ${{ runner.temp }}/chunks/part-0099
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0100
+        if: ${{ steps.split.outputs.count > 100 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0100
+          path: ${{ runner.temp }}/chunks/part-0100
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0101
+        if: ${{ steps.split.outputs.count > 101 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0101
+          path: ${{ runner.temp }}/chunks/part-0101
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0102
+        if: ${{ steps.split.outputs.count > 102 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0102
+          path: ${{ runner.temp }}/chunks/part-0102
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0103
+        if: ${{ steps.split.outputs.count > 103 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0103
+          path: ${{ runner.temp }}/chunks/part-0103
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0104
+        if: ${{ steps.split.outputs.count > 104 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0104
+          path: ${{ runner.temp }}/chunks/part-0104
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0105
+        if: ${{ steps.split.outputs.count > 105 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0105
+          path: ${{ runner.temp }}/chunks/part-0105
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0106
+        if: ${{ steps.split.outputs.count > 106 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0106
+          path: ${{ runner.temp }}/chunks/part-0106
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0107
+        if: ${{ steps.split.outputs.count > 107 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0107
+          path: ${{ runner.temp }}/chunks/part-0107
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0108
+        if: ${{ steps.split.outputs.count > 108 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0108
+          path: ${{ runner.temp }}/chunks/part-0108
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0109
+        if: ${{ steps.split.outputs.count > 109 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0109
+          path: ${{ runner.temp }}/chunks/part-0109
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0110
+        if: ${{ steps.split.outputs.count > 110 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0110
+          path: ${{ runner.temp }}/chunks/part-0110
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0111
+        if: ${{ steps.split.outputs.count > 111 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0111
+          path: ${{ runner.temp }}/chunks/part-0111
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0112
+        if: ${{ steps.split.outputs.count > 112 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0112
+          path: ${{ runner.temp }}/chunks/part-0112
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0113
+        if: ${{ steps.split.outputs.count > 113 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0113
+          path: ${{ runner.temp }}/chunks/part-0113
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0114
+        if: ${{ steps.split.outputs.count > 114 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0114
+          path: ${{ runner.temp }}/chunks/part-0114
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0115
+        if: ${{ steps.split.outputs.count > 115 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0115
+          path: ${{ runner.temp }}/chunks/part-0115
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0116
+        if: ${{ steps.split.outputs.count > 116 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0116
+          path: ${{ runner.temp }}/chunks/part-0116
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0117
+        if: ${{ steps.split.outputs.count > 117 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0117
+          path: ${{ runner.temp }}/chunks/part-0117
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0118
+        if: ${{ steps.split.outputs.count > 118 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0118
+          path: ${{ runner.temp }}/chunks/part-0118
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0119
+        if: ${{ steps.split.outputs.count > 119 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0119
+          path: ${{ runner.temp }}/chunks/part-0119
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0120
+        if: ${{ steps.split.outputs.count > 120 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0120
+          path: ${{ runner.temp }}/chunks/part-0120
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0121
+        if: ${{ steps.split.outputs.count > 121 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0121
+          path: ${{ runner.temp }}/chunks/part-0121
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0122
+        if: ${{ steps.split.outputs.count > 122 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0122
+          path: ${{ runner.temp }}/chunks/part-0122
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0123
+        if: ${{ steps.split.outputs.count > 123 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0123
+          path: ${{ runner.temp }}/chunks/part-0123
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0124
+        if: ${{ steps.split.outputs.count > 124 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0124
+          path: ${{ runner.temp }}/chunks/part-0124
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0125
+        if: ${{ steps.split.outputs.count > 125 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0125
+          path: ${{ runner.temp }}/chunks/part-0125
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0126
+        if: ${{ steps.split.outputs.count > 126 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0126
+          path: ${{ runner.temp }}/chunks/part-0126
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload piece 0127
+        if: ${{ steps.split.outputs.count > 127 }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-cache-part-0127
+          path: ${{ runner.temp }}/chunks/part-0127
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
