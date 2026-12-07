@@ -1,0 +1,44 @@
+[
+  {
+    "X": 2,
+    "A": 2,
+    "K": 2,
+    "augmented_facet_rank": 8,
+    "all_deletions_rank": 6
+  },
+  {
+    "X": 2,
+    "A": 3,
+    "K": 5,
+    "augmented_facet_rank": 29,
+    "all_deletions_rank": 25
+  },
+  {
+    "X": 2,
+    "A": 4,
+    "K": 10,
+    "augmented_facet_rank": 76,
+    "all_deletions_rank": 70
+  },
+  {
+    "X": 3,
+    "A": 2,
+    "K": 5,
+    "augmented_facet_rank": 23,
+    "all_deletions_rank": 20
+  },
+  {
+    "X": 3,
+    "A": 3,
+    "K": 21,
+    "augmented_facet_rank": 153,
+    "all_deletions_rank": 147
+  },
+  {
+    "X": 4,
+    "A": 2,
+    "K": 12,
+    "augmented_facet_rank": 64,
+    "all_deletions_rank": 60
+  }
+]

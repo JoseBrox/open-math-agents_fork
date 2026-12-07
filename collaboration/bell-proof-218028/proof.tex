@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{The Bell locality setting bound is sharp for finite-dimensional quantum correlations}
+\author{Research note for the Geometry of Tensors project}
+\date{7 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For all integers $X,A,B\ge2$, put $K=A^X-X(A-1)$. We answer affirmatively the question in Section 11 of Zambrini Cruzeiro and Gisin, arXiv:2611.37893v1: a finite-dimensional quantum behavior with $K$ Bob settings can be nonlocal while every one-setting deletion is local. Their indispensable facets admit rational two-qubit violations. Mixing a violating behavior with the mean of the saturating deterministic vertices gives the result, with an explicit positive rational mixing coefficient. No theorem about the asymptotic spectrum of tensors is required.
+\end{abstract}
+\section{Statement and finite-dimensional reduction}
+Outcomes are numbered from zero. A behavior is the array of conditional probabilities $p(a,b\mid x,y)$; it is quantum if $p=\operatorname{Tr}(\rho(M_{a\mid x}\otimes N_{b\mid y}))$ for a finite-dimensional density matrix and local POVMs. The local polytope is the convex hull of all deterministic response pairs. We first use binary Bob outcomes. Let $d=X(A-1)$ and write $\alpha\in\{0,\ldots,A-1\}^X$ for Alice's response. Let $U$ be the space of additive functions $h(\alpha)=h_0+\sum_x h_x(\alpha_x)$. An affine functional in the normalized nonsignalling coordinates has the unique evaluation on deterministic responses of the form
+\[
+ h(\alpha)+\sum_y b_y h_y(\alpha),\qquad h,h_y\in U.
+\]
+Indeed the independent probability coordinates are Alice's nonzero-outcome marginals, Bob's outcome-one marginals and the corresponding joint probabilities. The deterministic responses span this affine space: a functional vanishing on all responses has $h=0$ by taking all $b_y=0$, then $h_y=0$ by changing one output. Its dimension is $d+Y(d+1)$ for $Y$ Bob settings.
+\begin{lemma}[Indispensable facet mixing]
+Let $F\ge0$ be a local facet with all $K\ge2$ Bob settings indispensable. If a rational finite-dimensional quantum behavior $q$ violates $F$, then there is a rational quantum behavior violating $F$ whose every proper-setting restriction is local.
+\end{lemma}
+\begin{proof}
+Let $v_1,\ldots,v_m$ be the saturating deterministic vertices and $p_0=m^{-1}\sum_i v_i$. For each deletion map $\pi$, the projected vertices affinely span the full restricted normalized nonsignalling space. Otherwise a nonzero affine functional vanishing on them would pull back to a nonzero functional vanishing on the facet, hence a nonzero multiple of $F$. This is impossible by indispensability. The pullback is nonzero because the coordinate deletion is surjective.
+
+Put $D=d+(K-1)(d+1)$ and choose $D+1$ affinely independent projected vertices $z_0,\ldots,z_D$ for each deletion. In the independent probability coordinates, the integer matrix with columns $z_i-z_0$ has entries in $\{-1,0,1\}$ and determinant of absolute value at least one. For $h=\pi(q-p_0)$ the coordinate absolute values are at most one. Solve $h=\sum_{i=1}^D u_i(z_i-z_0)$ and set $u_0=-\sum_{i=1}^D u_i$. The cofactor formula gives $|u_i|\le D!$ for $i\ge1$, and $|u_0|\le D\cdot D!$. Choose
+\[
+ t=\frac{1}{2mD D!},\qquad p=(1-t)p_0+tq.
+\]
+For every deletion, change the uniform weights $1/m$ of one selected lift for each $z_i$ by $t u_i$. The new weights are nonnegative, sum to one, and produce $\pi(p)$. Every smaller restriction is therefore local. Meanwhile $F(p)=tF(q)<0$. Finite-dimensional quantum realizability follows by taking block-diagonal measurements and a state with correlated classical flags: a weight $1-t$ uniformly distributed on $m$ one-dimensional deterministic blocks and a weight $t$ on the block realizing $q$. In particular, if $q$ is a two-qubit behavior, local dimension $m+2$ suffices. The construction is rational if $q$ is rational.
+\end{proof}
+\section{The facets and their tightness}
+We recall the two families from \cite[Sections 6--8]{cg}. For nonzero additive functions $\ell_y$, write $m_y=\min(0,\ell_y)$ and assume $g=-\sum_y m_y\in U$. Then $F=g+\sum_y b_y\ell_y\ge0$ is valid and saturates at every $\alpha$ by choosing $b_y=1$ for negative coefficients, zero for positive ones, and either for zero coefficients. It is a facet if (i) every additive function vanishing on the zero set of $\ell_y$ is proportional to $\ell_y$; (ii) $\sum_y\lambda_y m_y\in U$ forces all $\lambda_y$ equal. Indeed an affine functional vanishing on the saturating responses must have $h_y=\lambda_y\ell_y$, by switching tied outputs. Evaluating at minimizing outputs gives $h=-\sum_y\lambda_y m_y$, so all scalars coincide and the functional is a multiple of $F$. Thus the saturation hyperplane has codimension one. Nonzero $\ell_y$ also implies indispensability by varying $b_y$ at a string with $\ell_y\ne0$.
+
+For $X\ge3$, use cyclic indices and the disjoint coordinate lines $L_i=\{\alpha:\alpha_{i-1}=1,\ \alpha_j=0\text{ for }j\notin\{i-1,i\}\}$. Two distinct lines differ at the predecessor of one of their free coordinates: if $j\ne i-1$ use $i-1$, otherwise use $j-1$. Partition the remaining strings into singletons. There are $X+A^X-AX=K$ cells $C$. Write $J_C$ for the fixed coordinates and $c_j$ for their prescribed values. Set $\ell_C=\sum_{j\in J_C}\mathbf1_{\alpha_j\ne c_j}-1$, so $m_C=-\mathbf1_C$ and $g=1$. The ties have exactly one mismatch; varying the free coordinate on a tie removes its additive contribution, and varying the one mismatched coordinate forces every nonzero mismatch increment to be the negative of the constant term. This proves (i). For (ii), an additive function constant on every cell is constant on each of the $X$ full coordinate lines, forcing each coordinate contribution constant. Hence the inequality
+\begin{equation}\label{eq:cells}
+ \sum_C\left[\sum_{j\in J_C}p(c_j,1\mid j,C)-(|J_C|-1)p_B(1\mid C)\right]\le1
+\end{equation}
+is an indispensable facet.
+
+For $X=2$, let $r_i=\mathbf1_{\alpha_1=i}$ and $c_j=\mathbf1_{\alpha_2=j}$ for $1\le i,j<A$, $r=\sum_i r_i$, $c=\sum_j c_j$. There are $(A-1)^2+1=K$ settings $(i,j)$ and $*$. Set $\ell_{ij}=-r_i+c_j$, $\ell_*=r+c-1$. Their minima are $m_{ij}=-r_i+r_i c_j$ and $m_*=-1+r+c-rc$. Thus $g=1+(A-2)r-c$. For (i), the zero set of $\ell_{ij}$ is the rectangle outside row $i$ and column $j$, together with $(i,j)$. An additive function vanishing there is constant on the excluded-row and excluded-column complements, and its two increments sum to zero. The zero set of $\ell_*$ consists of $(i,0)$ and $(0,j)$; vanishing there forces opposite equal increments off the origin. These give the required proportionalities. For (ii), the mixed difference $f(i,j)-f(i,0)-f(0,j)+f(0,0)$ of a combination of the minima equals $\lambda_{ij}-\lambda_*$; it must vanish for additive $f$. Therefore
+\begin{equation}\label{eq:two}
+ F=1+(A-2)r-c+\sum_{ij}b_{ij}(-r_i+c_j)+b_*(r+c-1)\ge0
+\end{equation}
+is also an indispensable facet, where deterministic expressions denote their affine probability evaluations.
+\section{Uniform rational quantum violations}
+Let $\rho=|\Phi^+\rangle\langle\Phi^+|$ with $|\Phi^+\rangle=(|00\rangle+|11\rangle)/\sqrt2$. For real $2\times2$ matrices $H,E$ we have $\operatorname{Tr}(\rho(H\otimes E))=\operatorname{Tr}(H^{T}E)/2$. Set
+\[
+ P=\begin{pmatrix}1&0\\0&0\end{pmatrix},\quad Q=\tfrac12\begin{pmatrix}1&1\\1&1\end{pmatrix},\qquad E_v=vv^T/(v^Tv).
+\]
+All effects below are projections (including zero and identity), and the complementary effect is the other binary outcome.
+
+If $X\ge3$, at settings 1 and 2 Alice's outcome-zero effects are $P,Q$, outcome-one effects are $I-P,I-Q$, with all higher outcomes zero. At other settings outcome zero is deterministic. The four response strings of this square meet precisely $L_2$ (the edge $\alpha_1=1$), $L_3$ (the corner $(0,1)$), and the singleton $0^X$. The respective operators for the summands in \eqref{eq:cells} are $I-P$, $P-Q$, $P+Q-I$. Bob's outcome-one effects for these settings are $I$, $E_{(2,-1)^T}$ and $E_{(2,1)^T}$, respectively, and zero at every other setting. The two rank-one effects give traces $\operatorname{Tr}((P-Q)E_{(2,-1)^T})=\operatorname{Tr}((P+Q-I)E_{(2,1)^T})=7/10$. The Bell expression is therefore $1/2+7/20+7/20=6/5>1$.
+
+If $X=2$, take Alice's outcome-one effects $P,Q$ and outcome-zero complements, with higher outcomes zero. Set Bob's outcome-one effects to $I$ for $(1,j)$ with $j>1$, to zero for all $(i,j)$ with $i>1$, to $E_{(2,-1)^T}$ for $(1,1)$ and to $E_{(1,-2)^T}$ for $*$. The $A-2$ deterministic settings cancel the term $(A-2)r$. The remaining joint terms have traces $\operatorname{Tr}((Q-P)E_{(2,-1)^T})=-7/10$ and $\operatorname{Tr}((P+Q-I)E_{(1,-2)^T})=-7/10$. Thus \eqref{eq:two} gives $F=1-1/2-7/20-7/20=-1/5$. These rational calculations are uniform in $A$.
+\begin{theorem}
+For every $X,A,B\ge2$ and $K=A^X-X(A-1)$ there exists a finite-dimensional quantum behavior with all $K$ Bob settings nonlocal and every single-deletion restriction local.
+\end{theorem}
+\begin{proof}
+The two cases above supply the rational violating behavior for an indispensable binary-Bob facet. Apply the mixing lemma. If $B>2$, give the unused outcomes zero effects; local deletion models extend by using only the two outcomes. A local model for the full extended behavior could be coarsened to a binary-outcome local model, contradicting nonlocality. Relabel outcomes to start at one if desired.
+\end{proof}
+The universal existence question is settled mathematically. The original paper proves the matching upper bound even for nonsignalling behaviors. We import its facet constructions, reproduce their tightness argument and prove quantum sharpness. This is not a new tensor-spectral theorem; priority beyond the stated November 2026 source has not been independently cleared. The official Left to Solve contract requires a Lean 4 proof, not supplied by this article.
+\begin{thebibliography}{1}
+\bibitem{cg} E. Zambrini Cruzeiro and N. Gisin, \emph{How many settings can a tight Bell inequality require?}, arXiv:2611.37893v1 (27 November 2026), Sections 6--11. \url{https://arxiv.org/abs/2611.37893v1}.
+\end{thebibliography}
+\end{document}
